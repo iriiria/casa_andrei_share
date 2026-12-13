@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa Andrei P+1 — Panou Comparație V1 / V2 / V3</title>
+  <style>
+    :root {
+      --bg: #0f1116;
+      --panel: #171a22;
+      --panel-2: #1f2430;
+      --border: #2c3342;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #e09f5a;
+      --accent-soft: rgba(224, 159, 90, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 17, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      background: var(--accent);
+      color: #141414;
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    h1 { font-size: 17px; font-weight: 600; }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn, .pill-btn, .link-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover, .pill-btn:hover, .link-btn:hover { border-color: #4b556b; background: #262c3a; }
+    .tab-btn.active, .pill-btn.active {
+      background: var(--accent);
+      color: #121212;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    main { max-width: 1520px; margin: 0 auto; padding: 18px 22px 48px; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    label { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .status-banner {
+      background: rgba(224, 159, 90, 0.12);
+      border: 1px solid rgba(224, 159, 90, 0.35);
+      color: #f6d5a9;
+      border-radius: 8px;
+      padding: 9px 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .status-banner.hidden { display: none; }
+    .status-banner code { background: rgba(0,0,0,0.35); padding: 2px 6px; border-radius: 4px; color: #fff; }
+
+    /* Before / After Slider */
+    .slider-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 76vh;
+      margin: 0 auto;
+      background: #090b0f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .slider-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .slider-overlay {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 50% 0 0);
+    }
+    .slider-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--accent);
+      cursor: ew-resize;
+      z-index: 5;
+    }
+    .slider-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #111;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+    .corner-tag {
+      position: absolute;
+      top: 14px;
+      background: rgba(15, 17, 22, 0.82);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 4;
+    }
+    .corner-tag.left { left: 14px; }
+    .corner-tag.right { right: 14px; }
+
+    /* 3-Up Compare Grid */
+    .grid-3up {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 1100px) {
+      .grid-3up { grid-template-columns: 1fr; }
+    }
+    .compare-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .compare-card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #0a0c10;
+    }
+    .compare-card .card-body { padding: 11px 13px; }
+    .compare-card h3 { font-size: 14px; margin-bottom: 3px; }
+    .compare-card p { color: var(--muted); font-size: 12px; }
+
+    /* Material Swatch Cards */
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .mat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .mat-card h3 { font-size: 14.5px; color: var(--accent); margin-bottom: 4px; }
+    .mat-card .sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .swatch-list { display: flex; flex-direction: column; gap: 7px; }
+    .swatch-row { display: flex; align-items: center; gap: 9px; font-size: 12px; }
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.22);
+      flex-shrink: 0;
+    }
+    .swatch-label { color: var(--muted); min-width: 84px; }
+
+    /* Room Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .gallery-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .gallery-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .gallery-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a0c10; }
+    .gallery-card .meta { padding: 10px 12px; }
+    .gallery-card .meta strong { display: block; font-size: 13px; }
+    .gallery-card .meta span { color: var(--muted); font-size: 11.5px; }
+
+    /* Video Player */
+    .video-shell {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    video {
+      width: 100%;
+      max-height: 72vh;
+      aspect-ratio: 16 / 9;
+      background: #050608;
+      border-radius: 8px;
+    }
+    .video-fallback {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge">ETAPA 4 · COMPARAȚIE 1-LA-1</span>
+      <h1>Casa Individuală P+1 — V1 / V2 / V3</h1>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-view="slider">Slider Before / After</button>
+      <button class="tab-btn" data-view="threeup">V1 vs V2 vs V3 (Side-by-Side)</button>
+      <button class="tab-btn" data-view="gallery">Galerie pe Camere</button>
+      <button class="tab-btn" data-view="video">Tur Video 3D</button>
+      <a class="link-btn" href="/viewer/">Deschide Model 3D Clay</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="fallback-banner" class="status-banner hidden">
+      <span>
+        <strong>Mod Preview Geometrie:</strong> Randările fotorealiste pentru stilul selectat nu au fost generate încă. Se afișează automat captura blocată din <code>renders/base_clay/</code>.
+        Rulează <code>python scripts/generate_renders.py</code> pentru a popula <code>renders/v1..v3/</code>.
+      </span>
+    </div>
+
+    <section class="controls-bar">
+      <div class="control-group">
+        <label for="cam-select">Camera:</label>
+        <select id="cam-select"></select>
+        <button id="prev-cam" class="pill-btn">◀ Anterior</button>
+        <button id="next-cam" class="pill-btn">Următor ▶</button>
+      </div>
+
+      <div class="control-group" id="slider-pickers">
+        <label for="left-style">Stânga:</label>
+        <select id="left-style">
+          <option value="base_clay">Geometrie Clay (Base)</option>
+          <option value="v1" selected>V1 — Warm Minimalism</option>
+          <option value="v2">V2 — Japandi</option>
+          <option value="v3">V3 — Organic Modern</option>
+        </select>
+        <label for="right-style">Dreapta:</label>
+        <select id="right-style">
+          <option value="base_clay">Geometrie Clay (Base)</option>
+          <option value="v1">V1 — Warm Minimalism</option>
+          <option value="v2" selected>V2 — Japandi</option>
+          <option value="v3">V3 — Organic Modern</option>
+        </select>
+      </div>
+
+      <div class="control-group" id="single-style-picker" style="display:none;">
+        <label>Versiune activă:</label>
+        <button class="pill-btn style-switch active" data-style="v1">V1 Warm Minimalism</button>
+        <button class="pill-btn style-switch" data-style="v2">V2 Japandi</button>
+        <button class="pill-btn style-switch" data-style="v3">V3 Organic Modern</button>
+        <button class="pill-btn style-switch" data-style="base_clay">Base Clay</button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: SLIDER -->
+    <section id="view-slider" class="view-section active">
+      <div class="slider-stage" id="slider-stage">
+        <img id="img-right" alt="Right comparison" />
+        <div class="slider-overlay" id="slider-overlay">
+          <img id="img-left" alt="Left comparison" />
+        </div>
+        <div class="slider-handle" id="slider-handle">
+          <div class="slider-knob">⇄</div>
+        </div>
+        <div class="corner-tag left" id="tag-left">V1</div>
+        <div class="corner-tag right" id="tag-right">V2</div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: 3-UP -->
+    <section id="view-threeup" class="view-section">
+      <div class="grid-3up" id="grid-3up"></div>
+    </section>
+
+    <!-- VIEW 3: GALLERY -->
+    <section id="view-gallery" class="view-section">
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
+    <!-- VIEW 4: VIDEO -->
+    <section id="view-video" class="view-section">
+      <div class="video-shell">
+        <div class="control-group" style="margin-bottom:12px;">
+          <label>Format video:</label>
+          <select id="video-source-type">
+            <option value="tour">Opțiunea A — Tur Fotorealist (tour_v*.mp4)</option>
+            <option value="walkthrough">Opțiunea B — Blender Walkthrough (walkthrough_v*.mp4)</option>
+          </select>
+        </div>
+        <video id="video-player" controls playsinline></video>
+        <div class="video-fallback" id="video-status">
+          Dacă fișierul video nu există încă, rulează <code>python scripts/generate_video.py --option a</code> (sau <code>--option b</code>).
+        </div>
+      </div>
+    </section>
+
+    <!-- MATERIAL SPECS -->
+    <section class="materials-grid" id="materials-grid"></section>
+  </main>
+
+  <script src="data_bundle.js" onerror="/* optional for file:// portable mode */"></script>
+  <script>
+    let sceneData = null;
+    let stylesConfig = null;
+    let activeView = 'slider';
+    let activeGalleryStyle = 'v1';
+    let sliderPos = 50;
+    let dragging = false;
+
+    const STYLE_NAMES = {
+      base_clay: 'Geometrie Clay (Base)',
+      v1: 'V1 — Warm Minimalism',
+      v2: 'V2 — Japandi',
+      v3: 'V3 — Organic Modern'
+    };
+
+    const camSelect = document.getElementById('cam-select');
+    const leftSelect = document.getElementById('left-style');
+    const rightSelect = document.getElementById('right-style');
+    const fallbackBanner = document.getElementById('fallback-banner');
+
+    function imagePathFor(styleKey, camId) {
+      if (window.__CASA_IMAGES__ && window.__CASA_IMAGES__[styleKey] && window.__CASA_IMAGES__[styleKey][camId]) {
+        return window.__CASA_IMAGES__[styleKey][camId];
+      }
+      if (styleKey === 'base_clay') return `renders/base_clay/${camId}_clay.png`;
+      return `renders/${styleKey}/${camId}.png`;
+    }
+
+    function loadWithFallback(imgEl, styleKey, camId, onFallback) {
+      const primary = imagePathFor(styleKey, camId);
+      const fallback = imagePathFor('base_clay', camId);
+      imgEl.dataset.fallbackUsed = 'false';
+      imgEl.onerror = () => {
+        if (imgEl.dataset.fallbackUsed === 'false' && primary !== fallback) {
+          imgEl.dataset.fallbackUsed = 'true';
+          imgEl.src = fallback;
+          if (onFallback) onFallback(true);
+        }
+      };
+      imgEl.onload = () => {
+        if (imgEl.dataset.fallbackUsed === 'false' && onFallback) onFallback(false);
+      };
+      imgEl.src = primary;
+    }
+
+    function updateSliderVisual(pct) {
+      sliderPos = Math.max(0, Math.min(100, pct));
+      document.getElementById('slider-overlay').style.clipPath = `inset(0 ${100 - sliderPos}% 0 0)`;
+      document.getElementById('slider-handle').style.left = `${sliderPos}%`;
+    }
+
+    function renderActiveView() {
+      if (!sceneData) return;
+      const camId = camSelect.value;
+      const cam = sceneData.cameras.find(c => c.id === camId);
+      let anyFallback = false;
+
+      if (activeView === 'slider') {
+        const lStyle = leftSelect.value;
+        const rStyle = rightSelect.value;
+        document.getElementById('tag-left').textContent = STYLE_NAMES[lStyle];
+        document.getElementById('tag-right').textContent = STYLE_NAMES[rStyle];
+        loadWithFallback(document.getElementById('img-left'), lStyle, camId, (fb) => {
+          if (fb) fallbackBanner.classList.remove('hidden');
+        });
+        loadWithFallback(document.getElementById('img-right'), rStyle, camId, (fb) => {
+          if (fb) fallbackBanner.classList.remove('hidden');
+        });
+        fallbackBanner.classList.add('hidden');
+      }
+
+      if (activeView === 'threeup') {
+        const grid = document.getElementById('grid-3up');
+        grid.innerHTML = '';
+        fallbackBanner.classList.add('hidden');
+        ['v1', 'v2', 'v3'].forEach(v => {
+          const st = stylesConfig.versions[v];
+          const card = document.createElement('div');
+          card.className = 'compare-card';
+          const img = document.createElement('img');
+          loadWithFallback(img, v, camId, (fb) => {
+            if (fb) fallbackBanner.classList.remove('hidden');
+          });
+          const body = document.createElement('div');
+          body.className = 'card-body';
+          body.innerHTML = `<h3>${v.toUpperCase()} — ${st.name}</h3><p>${st.subtitle} · ${cam.title}</p>`;
+          card.appendChild(img);
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
+      }
+
+      if (activeView === 'gallery') {
+        const gal = document.getElementById('gallery-grid');
+        gal.innerHTML = '';
+        fallbackBanner.classList.add('hidden');
+        sceneData.cameras.forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'gallery-card';
+          const img = document.createElement('img');
+          loadWithFallback(img, activeGalleryStyle, c.id, (fb) => {
+            if (fb) fallbackBanner.classList.remove('hidden');
+          });
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.innerHTML = `<strong>${c.title}</strong><span>${c.level.toUpperCase()} · ${c.room} · ${c.focal_mm}mm</span>`;
+          card.appendChild(img);
+          card.appendChild(meta);
+          card.addEventListener('click', () => {
+            camSelect.value = c.id;
+            switchView('slider');
+          });
+          gal.appendChild(card);
+        });
+      }
+
+      if (activeView === 'video') {
+        const kind = document.getElementById('video-source-type').value;
+        const player = document.getElementById('video-player');
+        const status = document.getElementById('video-status');
+        const ver = activeGalleryStyle === 'base_clay' ? 'v1' : activeGalleryStyle;
+        const src = `renders/videos/${kind}_${ver}.mp4`;
+        player.src = src;
+        status.innerHTML = `Sursă curentă: <code>${src}</code> — dacă nu pornește, generează videoclipul cu <code>python scripts/generate_video.py --option ${kind === 'tour' ? 'a' : 'b'} --versions ${ver}</code>.`;
+      }
+    }
+
+    function renderMaterialCards() {
+      const container = document.getElementById('materials-grid');
+      container.innerHTML = '';
+      ['v1', 'v2', 'v3'].forEach(v => {
+        const st = stylesConfig.versions[v];
+        const m = st.materials;
+        const card = document.createElement('div');
+        card.className = 'mat-card';
+        card.innerHTML = `
+          <h3>${v.toUpperCase()} — ${st.name}</h3>
+          <div class="sub">${st.subtitle} · Iluminat ${m.lighting.color_temp_k}K</div>
+          <div class="swatch-list">
+            <div class="swatch-row"><span class="swatch" style="background:${m.wood.hex}"></span><span class="swatch-label">Lemn:</span><span>${m.wood.code} (${m.wood.species})</span></div>
+            <div class="swatch-row"><span class="swatch" style="background:${m.walls.hex}"></span><span class="swatch-label">Pereți:</span><span>${m.walls.color}</span></div>
+            <div class="swatch-row"><span class="swatch" style="background:${m.stone_ceramic.hex}"></span><span class="swatch-label">Ceramică:</span><span>${m.stone_ceramic.code}</span></div>
+            <div class="swatch-row"><span class="swatch" style="background:${m.upholstery.hex}"></span><span class="swatch-label">Tapițerie:</span><span>${m.upholstery.color}</span></div>
+            <div class="swatch-row"><span class="swatch" style="background:${m.cabinet_fronts.hex}"></span><span class="swatch-label">Fronturi:</span><span>${m.cabinet_fronts.code}</span></div>
+            <div class="swatch-row"><span class="swatch" style="background:${m.hardware_faucets.hex}"></span><span class="swatch-label">Feronerie:</span><span>${m.hardware_faucets.finish}</span></div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function switchView(view) {
+      activeView = view;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${view}`));
+      document.getElementById('slider-pickers').style.display = view === 'slider' ? 'flex' : 'none';
+      document.getElementById('single-style-picker').style.display = (view === 'gallery' || view === 'video') ? 'flex' : 'none';
+      renderActiveView();
+    }
+
+    // Slider interactions
+    const stage = document.getElementById('slider-stage');
+    const handlePointer = (clientX) => {
+      const rect = stage.getBoundingClientRect();
+      updateSliderVisual(((clientX - rect.left) / rect.width) * 100);
+    };
+    stage.addEventListener('pointerdown', (e) => { dragging = true; handlePointer(e.clientX); });
+    window.addEventListener('pointermove', (e) => { if (dragging) handlePointer(e.clientX); });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.querySelectorAll('.style-switch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeGalleryStyle = btn.dataset.style;
+        document.querySelectorAll('.style-switch').forEach(b => b.classList.toggle('active', b === btn));
+        renderActiveView();
+      });
+    });
+
+    camSelect.addEventListener('change', renderActiveView);
+    leftSelect.addEventListener('change', renderActiveView);
+    rightSelect.addEventListener('change', renderActiveView);
+    document.getElementById('video-source-type').addEventListener('change', renderActiveView);
+
+    document.getElementById('prev-cam').addEventListener('click', () => {
+      camSelect.selectedIndex = (camSelect.selectedIndex - 1 + camSelect.options.length) % camSelect.options.length;
+      renderActiveView();
+    });
+    document.getElementById('next-cam').addEventListener('click', () => {
+      camSelect.selectedIndex = (camSelect.selectedIndex + 1) % camSelect.options.length;
+      renderActiveView();
+    });
+
+    async function init() {
+      if (window.__CASA_BUNDLE__) {
+        sceneData = window.__CASA_BUNDLE__.sceneData;
+        stylesConfig = window.__CASA_BUNDLE__.stylesConfig;
+      } else {
+        const [sRes, stRes] = await Promise.all([fetch('scene_data.json'), fetch('styles_config.json')]);
+        sceneData = await sRes.json();
+        stylesConfig = await stRes.json();
+      }
+
+      sceneData.cameras.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.title;
+        camSelect.appendChild(opt);
+      });
+
+      renderMaterialCards();
+      renderActiveView();
+    }
+
+    init();
+  </script>
+</body>
+</html>
